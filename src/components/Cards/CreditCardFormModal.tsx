@@ -21,6 +21,7 @@ import {
 } from "../../types/creditCard";
 import {
   applyCurrencyMask,
+  getCurrencyZeroPlaceholder,
   parseCurrency,
 } from "../../utils/currencyUtils";
 
@@ -111,7 +112,7 @@ export const CreditCardFormModal: React.FC<CreditCardFormModalProps> = ({
   const [bestDay, setBestDay] = useState("");
   const [cardDueDay, setCardDueDay] = useState("");
   const [invoiceDueDay, setInvoiceDueDay] = useState("");
-  const [limit, setLimit] = useState("R$ 0,00");
+  const [limit, setLimit] = useState(getCurrencyZeroPlaceholder());
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -136,7 +137,7 @@ export const CreditCardFormModal: React.FC<CreditCardFormModalProps> = ({
     setBestDay("");
     setCardDueDay("");
     setInvoiceDueDay("");
-    setLimit("R$ 0,00");
+    setLimit(getCurrencyZeroPlaceholder());
   }, [visible, editingCard]);
 
   const handleSave = async () => {
@@ -293,7 +294,7 @@ export const CreditCardFormModal: React.FC<CreditCardFormModalProps> = ({
                     value={limit}
                     onChangeText={(value) => setLimit(applyCurrencyMask(value))}
                     keyboardType="numeric"
-                    placeholder="R$ 0,00"
+                    placeholder={getCurrencyZeroPlaceholder()}
                     placeholderTextColor="#777"
                     editable={!saving}
                   />

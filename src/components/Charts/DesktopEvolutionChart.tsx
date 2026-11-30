@@ -5,7 +5,10 @@ import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { desktop } from "../../theme/desktopTokens";
-import { formatCurrency } from "../../utils/currencyUtils";
+import {
+  formatCurrency,
+  getMaskedCurrencyPlaceholder,
+} from "../../utils/currencyUtils";
 import type { LineChartData } from "./LineChart";
 
 type Props = {
@@ -65,14 +68,18 @@ export const DesktopEvolutionChart: React.FC<Props> = ({
           <View style={[styles.swatch, { backgroundColor: INCOME }]} />
           <Text style={styles.legendText}>Rendas</Text>
           <Text style={styles.legendValue}>
-            {showValues ? formatCurrency(totals.incomeSum) : "R$ •••"}
+            {showValues
+              ? formatCurrency(totals.incomeSum)
+              : getMaskedCurrencyPlaceholder()}
           </Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.swatch, { backgroundColor: EXPENSE }]} />
           <Text style={styles.legendText}>Gastos</Text>
           <Text style={[styles.legendValue, { color: EXPENSE }]}>
-            {showValues ? formatCurrency(totals.expenseSum) : "R$ •••"}
+            {showValues
+              ? formatCurrency(totals.expenseSum)
+              : getMaskedCurrencyPlaceholder()}
           </Text>
         </View>
       </View>

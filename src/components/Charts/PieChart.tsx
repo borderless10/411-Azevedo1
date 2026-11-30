@@ -11,7 +11,10 @@ import {
   useWindowDimensions,
 } from "react-native";
 import Svg, { Circle, G, Path } from "react-native-svg";
-import { formatCurrency } from "../../utils/currencyUtils";
+import {
+  formatCurrency,
+  getMaskedCurrencyPlaceholder,
+} from "../../utils/currencyUtils";
 import { premium } from "../../theme/visaoPremium";
 import { useShowValues } from "../../contexts/ShowValuesContext";
 
@@ -184,7 +187,9 @@ export const PieChart: React.FC<PieChartProps> = ({
             adjustsFontSizeToFit
             minimumFontScale={0.4}
           >
-            {showValues ? formatCurrency(segments.total) : "R$ •••"}
+            {showValues
+              ? formatCurrency(segments.total)
+              : getMaskedCurrencyPlaceholder()}
           </Text>
           <Text style={styles.centerSub}>Total</Text>
         </View>
@@ -202,7 +207,10 @@ export const PieChart: React.FC<PieChartProps> = ({
                   {item.category}
                 </Text>
                 <Text style={styles.legendValue}>
-                  {showValues ? formatCurrency(item.value) : "R$ •••"} (
+                  {showValues
+                    ? formatCurrency(item.value)
+                    : getMaskedCurrencyPlaceholder()}{" "}
+                  (
                   {item.percentage.toFixed(1)}%)
                 </Text>
               </View>

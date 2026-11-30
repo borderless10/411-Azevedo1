@@ -25,6 +25,7 @@ import {
 import { desktop } from "../../theme/desktopTokens";
 import { premium } from "../../theme/visaoPremium";
 import Svg, { Path, Defs, LinearGradient, Stop } from "react-native-svg";
+import { QuickActionDock } from "../Navigation/QuickActionDock";
 
 const HeaderPurpleLine = () => (
   <View style={styles.headerPurpleLine} pointerEvents="none">
@@ -60,6 +61,7 @@ type Props = {
   /** Quando true, o filho controla o scroll (ex.: Chat split). */
   disablePageScroll?: boolean;
   showPurpleHeaderLine?: boolean;
+  showQuickDock?: boolean;
 };
 
 export const DesktopShell: React.FC<Props> = ({
@@ -75,6 +77,7 @@ export const DesktopShell: React.FC<Props> = ({
   contentStyle,
   disablePageScroll = false,
   showPurpleHeaderLine = false,
+  showQuickDock = false,
 }) => {
   const { colors } = useTheme();
   const { user, activeCoupleMember, clearActiveCoupleMember } = useAuth();
@@ -153,6 +156,7 @@ export const DesktopShell: React.FC<Props> = ({
             </View>
           ) : null}
           {mainBody}
+          {showQuickDock ? <QuickActionDock /> : null}
         </View>
       </View>
     </SafeAreaView>

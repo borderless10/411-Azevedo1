@@ -25,7 +25,10 @@ import { premium } from "../../theme/visaoPremium";
 import type { Income } from "../../types/income";
 import type { Expense } from "../../types/expense";
 import { incomeTransactionLabel } from "../../utils/incomeEntry";
-import { formatCurrency } from "../../utils/currencyUtils";
+import {
+  formatCurrency,
+  getMaskedCurrencyPlaceholder,
+} from "../../utils/currencyUtils";
 import { formatDateForDisplay } from "../../utils/dateUtils";
 import {
   getExpenseScopeLabel,
@@ -351,7 +354,10 @@ export const HomeDesktopDashboard: React.FC<Props> = (props) => {
               <Text style={styles.consumoDetail} numberOfLines={2}>
                 {props.showValues
                   ? props.consumo.detail
-                  : props.consumo.detail.replace(/R\$\s*[\d.,]+/g, "R$ •••")}
+                  : props.consumo.detail.replace(
+                      /(R\$|US\$|€)\s*[\d.,]+/g,
+                      getMaskedCurrencyPlaceholder(),
+                    )}
               </Text>
               <View style={styles.consumoStats}>
                 <View style={styles.consumoStat}>
@@ -509,7 +515,7 @@ export const HomeDesktopDashboard: React.FC<Props> = (props) => {
                   >
                     {props.showValues
                       ? `${isIncome ? "+" : "-"}${formatCurrency(value)}`
-                      : "R$ •••"}
+                      : getMaskedCurrencyPlaceholder()}
                   </Text>
                   <Text style={[styles.td, styles.colDate]}>{date}</Text>
                   <View style={[styles.colActions, styles.actionsCell]}>

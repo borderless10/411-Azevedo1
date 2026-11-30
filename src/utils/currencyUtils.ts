@@ -1,11 +1,59 @@
 /**
- * Utilitários para trabalhar com moeda (Real Brasileiro)
+ * Utilitários para trabalhar com moeda (símbolo/código do usuário; sem conversão).
  */
 
 import type { KeyboardTypeOptions } from "react-native";
 
 /** Teclado com separador decimal (no iOS exibe ".", convertido para "," na digitação). */
 export const DECIMAL_INPUT_KEYBOARD: KeyboardTypeOptions = "decimal-pad";
+
+const SUPPORTED_CURRENCIES = ["BRL", "USD", "EUR"] as const;
+export type AppCurrencyCode = (typeof SUPPORTED_CURRENCIES)[number];
+
+let appCurrency: AppCurrencyCode = "BRL";
+
+const CURRENCY_SYMBOLS: Record<AppCurrencyCode, string> = {
+  BRL: "R$",
+  USD: "US$",
+  EUR: "€",
+};
+
+const CURRENCY_LOCALES: Record<AppCurrencyCode, string> = {
+  BRL: "pt-BR",
+  USD: "en-US",
+  EUR: "de-DE",
+};
+
+const normalizeCurrencyCode = (code?: string | null): AppCurrencyCode => {
+  const upper = String(code || "BRL").trim().toUpperCase();
+  return (SUPPORTED_CURRENCIES as readonly string[]).includes(upper)
+    ? (upper as AppCurrencyCode)
+    : "BRL";
+};
+
+/** Define a moeda ativa do app (preferência do usuário logado). */
+export const setAppCurrency = (code?: string | null): AppCurrencyCode => {
+  appCurrency = normalizeCurrencyCode(code);
+  return appCurrency;
+};
+
+export const getAppCurrency = (): AppCurrencyCode => appCurrency;
+
+export const getCurrencySymbol = (code?: string | null): string => {
+  const resolved = code ? normalizeCurrencyCode(code) : appCurrency;
+  return CURRENCY_SYMBOLS[resolved];
+};
+
+export const getCurrencyLocale = (code?: string | null): string => {
+  const resolved = code ? normalizeCurrencyCode(code) : appCurrency;
+  return CURRENCY_LOCALES[resolved];
+};
+
+export const getMaskedCurrencyPlaceholder = (code?: string | null): string =>
+  `${getCurrencySymbol(code)} •••`;
+
+export const getCurrencyZeroPlaceholder = (code?: string | null): string =>
+  `${getCurrencySymbol(code)} 0,00`;
 
 /**
  * Normaliza texto digitado em campos monetários (aceita "." do iOS e exibe ",").
@@ -24,18 +72,20 @@ export const sanitizeDecimalInput = (text: string): string => {
 };
 
 /**
- * Formatar número para moeda brasileira
+ * Formatar número com a moeda ativa do app (ou a passada explicitamente).
  */
 export const formatCurrency = (
   value: number,
-  locale: string = "pt-BR",
-  currency: string = "BRL",
+  locale?: string,
+  currency?: string,
 ): string => {
   const amount = Number(value);
   const safeValue = Number.isFinite(amount) ? amount : 0;
-  return new Intl.NumberFormat(locale, {
+  const resolvedCurrency = normalizeCurrencyCode(currency || appCurrency);
+  const resolvedLocale = locale || getCurrencyLocale(resolvedCurrency);
+  return new Intl.NumberFormat(resolvedLocale, {
     style: "currency",
-    currency,
+    currency: resolvedCurrency,
   }).format(safeValue);
 };
 
@@ -54,12 +104,15 @@ export const formatCurrencyWithoutSymbol = (
 
 /**
  * Converter string de moeda para número
- * Ex: "R$ 1.234,56" -> 1234.56
+ * Ex: "R$ 1.234,56" / "US$ 1,234.56" -> 1234.56
  */
 export const parseCurrency = (value: string): number => {
   if (!value?.trim()) return 0;
 
-  let cleaned = value.replace(/[R$\s]/g, "").trim();
+  let cleaned = value
+    .replace(/US\$|R\$|€|£|\$/gi, "")
+    .replace(/\s/g, "")
+    .trim();
   if (!cleaned) return 0;
 
   const hasComma = cleaned.includes(",");
@@ -86,22 +139,18 @@ export const parseCurrency = (value: string): number => {
 
 /**
  * Aplicar máscara de moeda enquanto digita
- * Ex: 123456 -> "R$ 1.234,56"
+ * Ex: 123456 -> "R$ 1.234,56" (ou símbolo da moeda ativa)
  */
 export const applyCurrencyMask = (
   value: string,
-  locale: string = "pt-BR",
+  locale?: string,
 ): string => {
-  // Remove tudo que não é número
   const numbers = value.replace(/\D/g, "");
 
-  if (!numbers) return "R$ 0,00";
+  if (!numbers) return getCurrencyZeroPlaceholder();
 
-  // Converte para número e divide por 100 (centavos)
   const amount = parseFloat(numbers) / 100;
-
-  // Use default currency BRL for mask generation to preserve current UX
-  return formatCurrency(amount, locale === "pt-BR" ? "pt-BR" : locale, "BRL");
+  return formatCurrency(amount, locale || getCurrencyLocale(), getAppCurrency());
 };
 
 /**
@@ -135,11 +184,12 @@ export const formatCurrencyWithSign = (
  * Formatar valor compacto (1.234.567 -> 1,2M)
  */
 export const formatCurrencyCompact = (value: number): string => {
+  const symbol = getCurrencySymbol();
   if (value >= 1000000) {
-    return `R$ ${(value / 1000000).toFixed(1).replace(".", ",")}M`;
+    return `${symbol} ${(value / 1000000).toFixed(1).replace(".", ",")}M`;
   }
   if (value >= 1000) {
-    return `R$ ${(value / 1000).toFixed(1).replace(".", ",")}K`;
+    return `${symbol} ${(value / 1000).toFixed(1).replace(".", ",")}K`;
   }
   return formatCurrency(value);
 };
@@ -228,6 +278,12 @@ export const getBalanceColor = (balance: number): string => {
 export default {
   DECIMAL_INPUT_KEYBOARD,
   sanitizeDecimalInput,
+  setAppCurrency,
+  getAppCurrency,
+  getCurrencySymbol,
+  getCurrencyLocale,
+  getMaskedCurrencyPlaceholder,
+  getCurrencyZeroPlaceholder,
   formatCurrency,
   formatCurrencyWithoutSymbol,
   parseCurrency,

@@ -1,6 +1,9 @@
 import React from "react";
 import { Text, StyleSheet, TextStyle } from "react-native";
-import { formatCurrency } from "../../utils/currencyUtils";
+import {
+  formatCurrency,
+  getMaskedCurrencyPlaceholder,
+} from "../../utils/currencyUtils";
 import { useShowValues } from "../../contexts/ShowValuesContext";
 import { useTheme } from "../../contexts/ThemeContext";
 
@@ -36,7 +39,7 @@ export default function MaskedAmount({
         adjustsFontSizeToFit={adjustsFontSizeToFit}
         minimumFontScale={minimumFontScale}
       >
-        {placeholder ?? "R$ •••"}
+        {placeholder ?? getMaskedCurrencyPlaceholder()}
       </Text>
     );
   }

@@ -40,6 +40,7 @@ import { toInvoiceKey } from "../../utils/creditCardUtils";
 import {
   applyCurrencyMask,
   formatCurrency,
+  getCurrencyZeroPlaceholder,
   parseCurrency,
 } from "../../utils/currencyUtils";
 import { useDesktopWeb } from "../../utils/desktopWeb";
@@ -184,7 +185,7 @@ export const CardsScreen: React.FC = () => {
     setBestDay("");
     setCardDueDay("");
     setInvoiceDueDay("");
-    setLimit("R$ 0,00");
+    setLimit(getCurrencyZeroPlaceholder());
     setEditingCard(null);
   };
 
@@ -790,7 +791,7 @@ export const CardsScreen: React.FC = () => {
                   value={limit}
                   onChangeText={(value) => setLimit(applyCurrencyMask(value))}
                   keyboardType="numeric"
-                  placeholder="R$ 0,00"
+                  placeholder={getCurrencyZeroPlaceholder()}
                   placeholderTextColor={colors.textSecondary}
                   returnKeyType="done"
                 />

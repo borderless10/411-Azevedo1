@@ -28,6 +28,7 @@ import { InstallmentPurchase } from "../../types/installmentPurchase";
 import {
   applyCurrencyMask,
   formatCurrency,
+  getCurrencyZeroPlaceholder,
   parseCurrency,
 } from "../../utils/currencyUtils";
 import DatePicker from "../../components/DatePicker";
@@ -251,7 +252,7 @@ export const InstallmentPurchasesScreen: React.FC = () => {
                   style={styles.input}
                   value={totalText}
                   onChangeText={(text) => setTotalText(applyCurrencyMask(text))}
-                  placeholder="R$ 0,00"
+                  placeholder={getCurrencyZeroPlaceholder()}
                   placeholderTextColor="#777"
                   keyboardType="numeric"
                 />

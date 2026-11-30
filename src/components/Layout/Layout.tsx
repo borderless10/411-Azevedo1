@@ -27,6 +27,10 @@ import {
 } from "../../utils/coupleAccount";
 import { premium } from "../../theme/visaoPremium";
 import { perfMark } from "../../utils/perfMarks";
+import {
+  QuickActionDock,
+  shouldShowQuickActionDock,
+} from "../Navigation/QuickActionDock";
 
 const HeaderPurpleLine = () => (
   <View style={styles.headerPurpleLine} pointerEvents="none">
@@ -112,6 +116,10 @@ export const Layout: React.FC<LayoutProps> = ({
   // mostra o acesso à sidebar, mesmo se a tela pedir os dois controles.
   // Sem voltar, a sidebar segue o pedido da tela (raiz ou fluxo sem sidebar).
   const effectiveShowSidebar = showSidebar && !showBackButton;
+  const showQuickDock = shouldShowQuickActionDock(
+    currentScreen,
+    Boolean(user?.id),
+  );
 
   if (desktop) {
     void desktopWidth;
@@ -128,6 +136,7 @@ export const Layout: React.FC<LayoutProps> = ({
         contentStyle={contentStyle}
         disablePageScroll={disablePageScroll}
         showPurpleHeaderLine={usePurpleHeaderLine}
+        showQuickDock={showQuickDock}
       >
         {children}
       </DesktopShell>
@@ -214,6 +223,8 @@ export const Layout: React.FC<LayoutProps> = ({
         >
           {children}
         </View>
+
+        {showQuickDock ? <QuickActionDock /> : null}
 
         {effectiveShowSidebar ? (
           <Sidebar

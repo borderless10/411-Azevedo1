@@ -5,6 +5,8 @@ import {
   TouchableOpacity,
   Modal,
   FlatList,
+  Pressable,
+  Platform,
   StyleSheet,
   ViewStyle,
 } from "react-native";
@@ -13,6 +15,7 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { isValidConsultationPreferredDay } from "../../utils/consultationScheduling";
 
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
+const IS_WEB = Platform.OS === "web";
 
 type Props = {
   day: number | null;
@@ -35,17 +38,53 @@ export const ConsultationPreferredDayPicker: React.FC<Props> = ({
   const [open, setOpen] = useState(false);
   const selectedDay = isValidConsultationPreferredDay(day) ? day : null;
 
+  const selectDay = (item: number) => {
+    onChangeDay(item);
+    setOpen(false);
+  };
+
+  const dayButton = (item: number, web = false) => {
+    const active = selectedDay === item;
+    return (
+      <TouchableOpacity
+        key={item}
+        style={[
+          web ? styles.webDayCell : styles.dayCell,
+          {
+            backgroundColor: active ? colors.primary : colors.inputBackground,
+            borderColor: active ? colors.primary : colors.border,
+          },
+        ]}
+        onPress={() => selectDay(item)}
+      >
+        <Text
+          style={[
+            web ? styles.webDayCellText : styles.dayCellText,
+            { color: active ? "#fff" : colors.text },
+          ]}
+        >
+          {item}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View style={style}>
       <TouchableOpacity
         style={[
           styles.trigger,
+          IS_WEB && styles.triggerWeb,
           {
             backgroundColor: colors.inputBackground,
             borderColor: colors.border,
           },
         ]}
         onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={
+          selectedDay ? `Melhor dia: dia ${selectedDay}` : placeholder
+        }
       >
         <Ionicons name="calendar-outline" size={20} color={colors.primary} />
         <Text style={[styles.triggerText, { color: colors.text }]}>
@@ -57,56 +96,53 @@ export const ConsultationPreferredDayPicker: React.FC<Props> = ({
         <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
       </TouchableOpacity>
 
-      <Modal visible={open} transparent animationType="fade">
+      <Modal
+        visible={open}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setOpen(false)}
+      >
         <View style={styles.backdrop}>
+          <Pressable style={styles.backdropHit} onPress={() => setOpen(false)} />
           <View
             style={[
-              styles.modal,
+              IS_WEB ? styles.webModal : styles.modal,
               { backgroundColor: colors.card, borderColor: colors.border },
             ]}
           >
-            <Text style={[styles.modalTitle, { color: colors.text }]}>
-              {modalTitle}
-            </Text>
-            <Text style={[styles.modalHint, { color: colors.textSecondary }]}>
-              {modalHint}
-            </Text>
-            <FlatList
-              data={DAYS}
-              keyExtractor={(item) => String(item)}
-              numColumns={7}
-              columnWrapperStyle={styles.dayRow}
-              contentContainerStyle={styles.dayGrid}
-              renderItem={({ item }) => {
-                const active = selectedDay === item;
-                return (
-                  <TouchableOpacity
-                    style={[
-                      styles.dayCell,
-                      {
-                        backgroundColor: active
-                          ? colors.primary
-                          : colors.inputBackground,
-                        borderColor: active ? colors.primary : colors.border,
-                      },
-                    ]}
-                    onPress={() => {
-                      onChangeDay(item);
-                      setOpen(false);
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.dayCellText,
-                        { color: active ? "#fff" : colors.text },
-                      ]}
-                    >
-                      {item}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              }}
-            />
+            <View style={styles.webPanelHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.modalTitle, { color: colors.text }]}>
+                  {modalTitle}
+                </Text>
+                <Text
+                  style={[styles.modalHint, { color: colors.textSecondary }]}
+                >
+                  {modalHint}
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setOpen(false)}
+                hitSlop={8}
+                accessibilityLabel="Fechar"
+              >
+                <Ionicons name="close" size={22} color={colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
+
+            {IS_WEB ? (
+              <View style={styles.webGrid}>{DAYS.map((item) => dayButton(item, true))}</View>
+            ) : (
+              <FlatList
+                data={DAYS}
+                keyExtractor={(item) => String(item)}
+                numColumns={7}
+                columnWrapperStyle={styles.dayRow}
+                contentContainerStyle={styles.dayGrid}
+                renderItem={({ item }) => dayButton(item)}
+              />
+            )}
+
             <TouchableOpacity
               style={[styles.closeButton, { borderColor: colors.border }]}
               onPress={() => setOpen(false)}
@@ -132,6 +168,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
+  triggerWeb: {
+    maxWidth: 420,
+  },
   triggerText: {
     flex: 1,
     fontSize: 16,
@@ -142,15 +181,59 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
+    backgroundColor: "rgba(0,0,0,0.55)",
     justifyContent: "center",
-    padding: 20,
+    alignItems: "center",
+    padding: 24,
+  },
+  backdropHit: {
+    ...StyleSheet.absoluteFillObject,
   },
   modal: {
     borderRadius: 14,
     borderWidth: 1,
     padding: 16,
     maxHeight: "80%",
+    width: "100%",
+    maxWidth: 420,
+    zIndex: 2,
+  },
+  webModal: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 20,
+    width: 400,
+    maxWidth: "100%",
+    zIndex: 2,
+    shadowColor: "#000",
+    shadowOpacity: 0.28,
+    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 16 },
+    elevation: 24,
+  },
+  webPanelHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+    marginBottom: 16,
+  },
+  webGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 10,
+  },
+  webDayCell: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  webDayCellText: {
+    fontSize: 15,
+    fontWeight: "700",
   },
   modalTitle: {
     fontSize: 18,
@@ -160,7 +243,6 @@ const styles = StyleSheet.create({
   modalHint: {
     fontSize: 13,
     lineHeight: 18,
-    marginBottom: 12,
   },
   dayGrid: {
     gap: 8,
@@ -183,7 +265,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   closeButton: {
-    marginTop: 8,
+    marginTop: 16,
     borderWidth: 1,
     borderRadius: 10,
     paddingVertical: 12,

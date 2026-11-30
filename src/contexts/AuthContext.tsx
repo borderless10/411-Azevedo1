@@ -23,6 +23,7 @@ import {
   isCoupleAccount,
   persistCoupleMember,
 } from "../utils/coupleAccount";
+import { setAppCurrency } from "../utils/currencyUtils";
 
 /**
  * Interface do contexto de autenticação
@@ -67,6 +68,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     useState<CoupleMember | null>(null);
   const [coupleMemberHydrated, setCoupleMemberHydrated] = useState(false);
   const skipRestoreCoupleMemberRef = React.useRef(false);
+
+  useEffect(() => {
+    setAppCurrency(user?.currency || "BRL");
+  }, [user?.currency]);
 
   const hydrateCoupleMember = async (
     nextUser: User | null,

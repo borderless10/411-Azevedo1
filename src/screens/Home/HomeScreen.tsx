@@ -43,7 +43,10 @@ import {
   requestNotificationPermissions,
   syncExpectedIncomeNotifications,
 } from "../../services/notificationServices";
-import { formatCurrency } from "../../utils/currencyUtils";
+import {
+  formatCurrency,
+  getMaskedCurrencyPlaceholder,
+} from "../../utils/currencyUtils";
 import { incomeTransactionLabel } from "../../utils/incomeEntry";
 import { computePlanningTotals } from "../../utils/planningDisplayUtils";
 import { isCreditCardExpense } from "../../utils/creditCardUtils";
@@ -1305,7 +1308,9 @@ export const HomeScreen = () => {
             <View style={styles.transactionFooter}>
               <View style={styles.transactionPriceContainer}>
                 <Text style={styles.transactionValueExpense}>
-                  {showValues ? `-${formatCurrency(expense.value)}` : "R$ •••"}
+                  {showValues
+                    ? `-${formatCurrency(expense.value)}`
+                    : getMaskedCurrencyPlaceholder()}
                 </Text>
               </View>
               <View style={styles.transactionDateContainer}>
@@ -1377,7 +1382,9 @@ export const HomeScreen = () => {
             <View style={styles.transactionFooter}>
               <View style={styles.transactionPriceContainer}>
                 <Text style={styles.transactionValueIncome}>
-                  {showValues ? `+${formatCurrency(income.value)}` : "R$ •••"}
+                  {showValues
+                    ? `+${formatCurrency(income.value)}`
+                    : getMaskedCurrencyPlaceholder()}
                 </Text>
               </View>
               <View style={styles.transactionDateContainer}>
@@ -1982,8 +1989,8 @@ export const HomeScreen = () => {
                           {showValues
                             ? consumoModeradoPerformance.detail
                             : consumoModeradoPerformance.detail.replace(
-                                /R\$\s*[\d.,]+/g,
-                                "R$ •••",
+                                /(R\$|US\$|€)\s*[\d.,]+/g,
+                                getMaskedCurrencyPlaceholder(),
                               )}
                         </Text>
 

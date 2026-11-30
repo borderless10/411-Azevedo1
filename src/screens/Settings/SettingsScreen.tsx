@@ -331,15 +331,17 @@ export const SettingsScreen = () => {
 
   const persistAutoZeroTrackedExpenses = async (enabled: boolean) => {
     if (!user?.id) return;
+    const previous = autoZeroTrackedExpensesEnabled;
+    setAutoZeroTrackedExpensesEnabled(enabled);
     setIsSavingAutoZeroTracked(true);
     try {
       await userService.updateUser(user.id, {
         autoZeroTrackedExpensesEnabled: enabled,
       });
-      setAutoZeroTrackedExpensesEnabled(enabled);
       await refreshUser();
     } catch (error) {
       console.error("Erro ao salvar auto-zero de gastos acompanhados:", error);
+      setAutoZeroTrackedExpensesEnabled(previous);
       Alert.alert(
         "Erro",
         "Não foi possível salvar essa preferência agora.",

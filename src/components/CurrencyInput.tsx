@@ -1,5 +1,5 @@
 /**
- * Input com máscara de moeda brasileira (R$)
+ * Input com máscara de moeda (símbolo da preferência do usuário)
  */
 
 import React, { useEffect, useState } from "react";
@@ -8,6 +8,8 @@ import { Ionicons } from "@expo/vector-icons";
 import {
   DECIMAL_INPUT_KEYBOARD,
   formatCurrencyWithoutSymbol,
+  getCurrencySymbol,
+  getCurrencyZeroPlaceholder,
   parseCurrency,
   sanitizeDecimalInput,
 } from "../utils/currencyUtils";
@@ -28,11 +30,13 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
   value,
   onChangeValue,
   error,
-  placeholder = "R$ 0,00",
+  placeholder,
   editable = true,
   icon = "cash",
   style,
 }) => {
+  const currencySymbol = getCurrencySymbol();
+  const resolvedPlaceholder = placeholder || getCurrencyZeroPlaceholder();
   const [displayValue, setDisplayValue] = useState("");
   const [isFocused, setIsFocused] = useState(false);
 
@@ -90,10 +94,10 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
           !editable ? styles.inputWrapperDisabled : null,
         ]}
       >
-        <Text style={styles.currencySymbol}>R$</Text>
+        <Text style={styles.currencySymbol}>{currencySymbol}</Text>
         <TextInput
           style={styles.input}
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           placeholderTextColor="#6b6480"
           value={displayValue}
           onChangeText={handleChangeText}

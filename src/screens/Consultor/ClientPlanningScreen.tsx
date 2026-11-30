@@ -35,7 +35,10 @@ import { budgetServices } from "../../services/budgetServices";
 import { userService } from "../../services/userServices";
 import type { Bill, ConsultantCardInvoice, ExpectedItem } from "../../types/planning";
 import { CreditCard, CreditCardInvoiceSummary } from "../../types/creditCard";
-import { formatCurrency } from "../../utils/currencyUtils";
+import {
+  formatCurrency,
+  getCurrencyZeroPlaceholder,
+} from "../../utils/currencyUtils";
 import { toInvoiceKey } from "../../utils/creditCardUtils";
 import { addMonths } from "../../utils/dateUtils";
 import {
@@ -2200,7 +2203,7 @@ export const ClientPlanningScreen = () => {
               style={styles.input}
               value={availableInAccountInput}
               onChangeText={setAvailableInAccountInput}
-              placeholder="R$ 0,00"
+              placeholder={getCurrencyZeroPlaceholder()}
               placeholderTextColor="#777"
               keyboardType="numeric"
               editable={!planningReadOnly}

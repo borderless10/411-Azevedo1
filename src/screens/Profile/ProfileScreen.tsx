@@ -19,6 +19,7 @@ import ProfilePhotoModal from "../../components/ui/ProfilePhotoModal";
 import { useAuth } from "../../hooks/useAuth";
 import { userService } from "../../services/userServices";
 import { canRegisterClient } from "../../utils/staffAccess";
+import { setAppCurrency } from "../../utils/currencyUtils";
 import { useNavigation } from "../../routes/NavigationContext";
 import { Layout } from "../../components/Layout/Layout";
 import {
@@ -455,7 +456,7 @@ export const ProfileScreen = () => {
                   await userService.updateUserPreferences(user.id, {
                     currency,
                   });
-                  // refresh user data in context
+                  setAppCurrency(currency);
                   await refreshUser();
                   flashSuccess("Preferências salvas com sucesso");
                 } catch (e) {

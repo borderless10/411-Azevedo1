@@ -11,6 +11,7 @@ import {
 } from "../lib/expoNotifications";
 import { getActiveChatId } from "../utils/chatActivity";
 import { resolveDueDateFromDay } from "../utils/dueDateFromDay";
+import { formatCurrency } from "../utils/currencyUtils";
 
 /** Canal padrão Android — obrigatório para aparecer na bandeja fora do app. */
 export const NOTIFICATION_CHANNEL_DEFAULT = "default";
@@ -204,25 +205,25 @@ export const scheduleBillNotification = async (
       {
         offsetDays: -3,
         titleText: "⏳ Conta vence em 3 dias",
-        bodyText: `${title} vence em 3 dias - R$ ${amount.toFixed(2)}`,
+        bodyText: `${title} vence em 3 dias - ${formatCurrency(amount)}`,
         stage: "due_in_3_days",
       },
       {
         offsetDays: -2,
         titleText: "⏳ Conta vence em 2 dias",
-        bodyText: `${title} vence em 2 dias - R$ ${amount.toFixed(2)}`,
+        bodyText: `${title} vence em 2 dias - ${formatCurrency(amount)}`,
         stage: "due_in_2_days",
       },
       {
         offsetDays: 0,
         titleText: "💰 Conta vence hoje",
-        bodyText: `${title} vence hoje - R$ ${amount.toFixed(2)}`,
+        bodyText: `${title} vence hoje - ${formatCurrency(amount)}`,
         stage: "due_today",
       },
       {
         offsetDays: 1,
         titleText: "🚨 Conta vencida",
-        bodyText: `${title} está vencida - R$ ${amount.toFixed(2)}`,
+        bodyText: `${title} está vencida - ${formatCurrency(amount)}`,
         stage: "overdue",
       },
     ];
