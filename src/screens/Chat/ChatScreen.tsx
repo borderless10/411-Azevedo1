@@ -2508,8 +2508,8 @@ export const ChatScreen: React.FC = () => {
           style={[
             styles.inputWrapper,
             {
-              paddingBottom:
-                keyboardInset > 0 ? 8 : Math.max(10, insets.bottom),
+              // Tab bar do Layout já cobre a safe area inferior.
+              paddingBottom: keyboardInset > 0 ? 8 : 10,
             },
           ]}
         >

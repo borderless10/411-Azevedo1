@@ -1,16 +1,30 @@
 /**
- * Dock inferior: renda à esquerda, chat no centro, gasto à direita.
- * Fica no fluxo do layout (não cobre o scroll).
+ * Tab bar inferior no padrão Instagram/WhatsApp (iOS UITabBar).
+ * Mesmo visual em iOS, Android e web: 49pt + safe area, full-bleed,
+ * fundo quase opaco, 3 abas iguais (ícone 24 + label 10).
  */
 
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "../../routes/NavigationContext";
 import type { ScreenName } from "../../routes/NavigationContext";
 import { useUnreadChatCount } from "../../hooks/useUnreadChatCount";
 import { premium } from "../../theme/visaoPremium";
+
+/** Altura clássica UITabBar (sem home indicator). */
+export const QUICK_ACTION_DOCK_HEIGHT = 49;
+/** Folga no scroll = tab bar + folga. */
+export const QUICK_ACTION_DOCK_SCROLL_INSET = 86;
 
 const HIDDEN_SCREENS: ScreenName[] = [
   "Login",
@@ -19,7 +33,6 @@ const HIDDEN_SCREENS: ScreenName[] = [
   "EditIncome",
   "AddExpense",
   "EditExpense",
-  "Chat",
 ];
 
 export const shouldShowQuickActionDock = (
@@ -27,107 +40,101 @@ export const shouldShowQuickActionDock = (
   hasUser: boolean,
 ): boolean => hasUser && !HIDDEN_SCREENS.includes(screen);
 
-type SideProps = {
+type TabProps = {
   label: string;
-  hint: string;
-  tone: "income" | "expense";
-  align: "left" | "right";
+  icon: keyof typeof Ionicons.glyphMap;
+  color: string;
+  active?: boolean;
+  badge?: string | null;
   onPress: () => void;
+  style?: StyleProp<ViewStyle>;
 };
 
-const SideAction: React.FC<SideProps> = ({
+const TabItem: React.FC<TabProps> = ({
   label,
-  hint,
-  tone,
-  align,
+  icon,
+  color,
+  active = false,
+  badge,
   onPress,
-}) => {
-  const income = tone === "income";
-
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${hint} ${label}`}
-      style={({ pressed }) => [
-        styles.side,
-        align === "right" && styles.sideRight,
-        pressed && styles.pressed,
-      ]}
+  style,
+}) => (
+  <Pressable
+    onPress={onPress}
+    accessibilityRole="tab"
+    accessibilityState={{ selected: active }}
+    accessibilityLabel={label}
+    hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+    style={({ pressed }) => [
+      styles.tab,
+      style,
+      pressed && styles.tabPressed,
+    ]}
+  >
+    <View style={styles.iconWrap}>
+      <Ionicons name={icon} size={24} color={active ? color : "#A8A8A8"} />
+      {badge ? (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{badge}</Text>
+        </View>
+      ) : null}
+    </View>
+    <Text
+      style={[styles.tabLabel, { color: active ? color : "#A8A8A8" }]}
+      numberOfLines={1}
     >
-      <View
-        style={[
-          styles.pill,
-          align === "right" && styles.pillReverse,
-          income ? styles.pillIncome : styles.pillExpense,
-        ]}
-      >
-        <View
-          style={[
-            styles.sideIcon,
-            income ? styles.sideIconIncome : styles.sideIconExpense,
-          ]}
-        >
-          <Ionicons
-            name={income ? "add" : "remove"}
-            size={16}
-            color="#FFFFFF"
-          />
-        </View>
-        <View style={align === "right" ? styles.copyRight : undefined}>
-          <Text style={styles.hint}>{hint}</Text>
-          <Text style={styles.label}>{label}</Text>
-        </View>
-      </View>
-    </Pressable>
-  );
-};
+      {label}
+    </Text>
+  </Pressable>
+);
 
 export const QuickActionDock: React.FC = () => {
-  const { navigate } = useNavigation();
+  const { navigate, currentScreen } = useNavigation();
   const unread = useUnreadChatCount();
-  const badge = unread > 9 ? "9+" : String(unread);
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, Platform.OS === "web" ? 8 : 0);
+  const badge = unread > 0 ? (unread > 9 ? "9+" : String(unread)) : null;
 
   return (
-    <View style={styles.host} pointerEvents="box-none">
-      <View style={styles.rail}>
-        <View style={styles.hairline} pointerEvents="none" />
-        <SideAction
+    <View
+      style={[styles.bar, { paddingBottom: bottomInset }]}
+      pointerEvents="box-none"
+    >
+      {/* Fundo Instagram dark: ~92% opaco — texto atrás não compete */}
+      <View
+        style={[
+          StyleSheet.absoluteFillObject,
+          styles.barBg,
+          Platform.OS === "web"
+            ? ({
+                backdropFilter: "blur(20px)",
+                WebkitBackdropFilter: "blur(20px)",
+              } as object)
+            : null,
+        ]}
+        pointerEvents="none"
+      />
+      <View style={styles.hairline} pointerEvents="none" />
+
+      <View style={styles.row}>
+        <TabItem
           label="Renda"
-          hint="Adicionar"
-          tone="income"
-          align="left"
+          icon="add-circle-outline"
+          color={premium.purple}
           onPress={() => navigate("AddIncome")}
         />
-
-        <Pressable
+        <TabItem
+          label="Chat"
+          icon={currentScreen === "Chat" ? "chatbubbles" : "chatbubbles-outline"}
+          color={premium.purple}
+          active={currentScreen === "Chat"}
+          badge={badge}
           onPress={() => navigate("Chat")}
-          accessibilityRole="button"
-          accessibilityLabel="Abrir chat"
-          style={({ pressed }) => [styles.centerHit, pressed && styles.pressed]}
-        >
-          <View style={styles.orbHalo} />
-          <LinearGradient
-            colors={[premium.purple, "#7A12C9", premium.magenta]}
-            start={{ x: 0.1, y: 0 }}
-            end={{ x: 0.9, y: 1 }}
-            style={styles.orb}
-          >
-            <Ionicons name="chatbubbles" size={24} color="#FFFFFF" />
-          </LinearGradient>
-          {unread > 0 ? (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{badge}</Text>
-            </View>
-          ) : null}
-          <Text style={styles.centerLabel}>Chat</Text>
-        </Pressable>
-
-        <SideAction
+        />
+        <TabItem
           label="Gasto"
-          hint="Adicionar"
-          tone="expense"
-          align="right"
+          icon="remove-circle-outline"
+          color={premium.magenta}
           onPress={() => navigate("AddExpense")}
         />
       </View>
@@ -136,152 +143,70 @@ export const QuickActionDock: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  host: {
-    paddingHorizontal: 14,
-    paddingTop: 20,
-    paddingBottom: 8,
-    alignItems: "center",
-    overflow: "visible",
+  bar: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 40,
+    minHeight: QUICK_ACTION_DOCK_HEIGHT,
   },
-  rail: {
-    width: "100%",
-    maxWidth: 520,
-    height: 88,
-    borderRadius: 28,
-    backgroundColor: "#120E1A",
-    borderWidth: 1,
-    borderColor: "rgba(185, 0, 255, 0.32)",
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 6,
-    shadowColor: "#B900FF",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.28,
-    shadowRadius: 18,
-    elevation: 12,
+  barBg: {
+    // Instagram dark tab bar: quase preto opaco (mesmo iOS/Android)
+    backgroundColor: "rgba(0, 0, 0, 0.94)",
   },
   hairline: {
     position: "absolute",
     top: 0,
-    left: 22,
-    right: 22,
-    height: 1,
-    backgroundColor: "rgba(255,255,255,0.14)",
+    left: 0,
+    right: 0,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: "rgba(255,255,255,0.12)",
   },
-  side: {
-    flex: 1,
-    height: 58,
-    justifyContent: "center",
-    paddingHorizontal: 4,
-  },
-  sideRight: {
-    alignItems: "flex-end",
-  },
-  pill: {
+  row: {
+    height: QUICK_ACTION_DOCK_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    height: 52,
-    paddingHorizontal: 10,
-    borderRadius: 18,
-    borderWidth: 1,
   },
-  pillReverse: {
-    flexDirection: "row-reverse",
+  tab: {
+    flex: 1,
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
   },
-  pillIncome: {
-    backgroundColor: "rgba(185, 0, 255, 0.22)",
-    borderColor: "rgba(210, 140, 255, 0.7)",
+  tabPressed: {
+    opacity: 0.65,
   },
-  pillExpense: {
-    backgroundColor: "rgba(255, 0, 138, 0.2)",
-    borderColor: "rgba(255, 120, 180, 0.7)",
-  },
-  pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.97 }],
-  },
-  sideIcon: {
+  iconWrap: {
     width: 28,
     height: 28,
-    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
   },
-  sideIconIncome: {
-    backgroundColor: "rgba(185, 0, 255, 0.18)",
-    borderColor: "rgba(185, 0, 255, 0.45)",
-  },
-  sideIconExpense: {
-    backgroundColor: "rgba(255, 0, 138, 0.16)",
-    borderColor: "rgba(255, 0, 138, 0.42)",
-  },
-  copyRight: {
-    alignItems: "flex-end",
-  },
-  hint: {
-    color: premium.textSecondary,
+  tabLabel: {
     fontSize: 10,
-    fontWeight: "600",
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-  },
-  label: {
-    color: premium.text,
-    fontSize: 15,
-    fontWeight: "700",
-    letterSpacing: 0.2,
-    marginTop: 1,
-  },
-  centerHit: {
-    width: 78,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: -18,
-  },
-  orbHalo: {
-    position: "absolute",
-    top: -4,
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: "rgba(185, 0, 255, 0.22)",
-  },
-  orb: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 3,
-    borderColor: "#07050D",
-  },
-  centerLabel: {
-    marginTop: 12,
-    color: "#E7D7FF",
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
+    fontWeight: "500",
+    letterSpacing: 0.1,
   },
   badge: {
     position: "absolute",
-    top: -2,
-    right: 6,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    backgroundColor: premium.magenta,
-    borderWidth: 2,
-    borderColor: "#07050D",
+    top: -3,
+    right: -8,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 3,
+    backgroundColor: "#F15C6D",
     alignItems: "center",
     justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: "#000",
   },
   badgeText: {
     color: "#FFFFFF",
     fontSize: 9,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });
 

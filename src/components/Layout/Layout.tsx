@@ -29,6 +29,7 @@ import { premium } from "../../theme/visaoPremium";
 import { perfMark } from "../../utils/perfMarks";
 import {
   QuickActionDock,
+  QUICK_ACTION_DOCK_SCROLL_INSET,
   shouldShowQuickActionDock,
 } from "../Navigation/QuickActionDock";
 
@@ -120,6 +121,9 @@ export const Layout: React.FC<LayoutProps> = ({
     currentScreen,
     Boolean(user?.id),
   );
+  const resolvedSafeAreaEdges = showQuickDock
+    ? (safeAreaEdges.filter((edge) => edge !== "bottom") as SafeAreaEdge[])
+    : safeAreaEdges;
 
   if (desktop) {
     void desktopWidth;
@@ -145,10 +149,10 @@ export const Layout: React.FC<LayoutProps> = ({
 
   return (
     <SafeAreaView
-      edges={safeAreaEdges}
+      edges={resolvedSafeAreaEdges}
       style={[styles.container, { backgroundColor: colors.background }, style]}
     >
-      <View style={{ flex: 1 }}>
+      <View style={styles.shell}>
         {showHeader && (
           <View
             style={[
@@ -218,6 +222,9 @@ export const Layout: React.FC<LayoutProps> = ({
           style={[
             styles.content,
             { backgroundColor: colors.background },
+            showQuickDock
+              ? { paddingBottom: QUICK_ACTION_DOCK_SCROLL_INSET }
+              : null,
             contentStyle,
           ]}
         >
@@ -240,6 +247,10 @@ export const Layout: React.FC<LayoutProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  shell: {
+    flex: 1,
+    position: "relative",
   },
   desktopRow: {
     flex: 1,

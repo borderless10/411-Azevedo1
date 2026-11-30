@@ -25,7 +25,10 @@ import {
 import { desktop } from "../../theme/desktopTokens";
 import { premium } from "../../theme/visaoPremium";
 import Svg, { Path, Defs, LinearGradient, Stop } from "react-native-svg";
-import { QuickActionDock } from "../Navigation/QuickActionDock";
+import {
+  QuickActionDock,
+  QUICK_ACTION_DOCK_SCROLL_INSET,
+} from "../Navigation/QuickActionDock";
 
 const HeaderPurpleLine = () => (
   <View style={styles.headerPurpleLine} pointerEvents="none">
@@ -90,12 +93,15 @@ export const DesktopShell: React.FC<Props> = ({
   const effectiveShowSidebar = showSidebar;
   const effectiveShowBack = showBackButton;
 
+  const dockPad = showQuickDock
+    ? { paddingBottom: QUICK_ACTION_DOCK_SCROLL_INSET }
+    : null;
   const mainBody = disablePageScroll ? (
-    <View style={[styles.pageFill, contentStyle]}>{children}</View>
+    <View style={[styles.pageFill, dockPad, contentStyle]}>{children}</View>
   ) : (
     <ScrollView
       style={styles.pageScroll}
-      contentContainerStyle={[styles.pageScrollContent, contentStyle]}
+      contentContainerStyle={[styles.pageScrollContent, dockPad, contentStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator
       {...(Platform.OS === "web"
@@ -108,7 +114,11 @@ export const DesktopShell: React.FC<Props> = ({
 
   return (
     <SafeAreaView
-      edges={["top", "left", "right", "bottom"]}
+      edges={
+        showQuickDock
+          ? ["top", "left", "right"]
+          : ["top", "left", "right", "bottom"]
+      }
       style={[styles.root, { backgroundColor: desktop.bg }, style]}
     >
       <View style={styles.row}>
@@ -176,6 +186,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     minHeight: 0,
+    position: "relative",
   },
   headerBlock: {
     position: "relative",
