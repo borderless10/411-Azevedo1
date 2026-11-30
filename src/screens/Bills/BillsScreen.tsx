@@ -56,12 +56,15 @@ import ConfirmDeleteModal from "../../components/ui/ConfirmDeleteModal";
 import { creditCardServices } from "../../services/creditCardServices";
 import { CreditCard } from "../../types/creditCard";
 import { ActingForClientBanner } from "../../components/Staff/ActingForClientBanner";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDesktopWeb } from "../../utils/desktopWeb";
 import { DesktopPageCanvas } from "../../components/Layout/DesktopPage";
+import { QUICK_ACTION_DOCK_HEIGHT } from "../../components/Navigation/QuickActionDock";
 
 export const BillsScreen = () => {
 
   const desktopWeb = useDesktopWeb();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { colors } = useTheme();
   const { currentScreen, navigate, params } = useNavigation() as any;
@@ -1230,12 +1233,19 @@ export const BillsScreen = () => {
         </Animated.View>
       </ScrollView>
 
-      {/* Botão Adicionar */}
+      {/* Botão Adicionar (acima da tab bar) */}
       <TouchableOpacity
-        style={[styles.fab, { backgroundColor: colors.primary }]}
+        style={[
+          styles.fab,
+          {
+            backgroundColor: colors.primary,
+            bottom:
+              QUICK_ACTION_DOCK_HEIGHT + Math.max(insets.bottom, 8) + 18,
+          },
+        ]}
         onPress={() => setIsModalVisible(true)}
       >
-        <Ionicons name="add" size={28} color="#fff" />
+        <Ionicons name="add" size={22} color="#fff" />
       </TouchableOpacity>
 
       {/* Modal Adicionar Conta */}
@@ -1858,18 +1868,18 @@ const styles = StyleSheet.create({
   },
   fab: {
     position: "absolute",
-    right: 20,
-    bottom: 20,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    right: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: "center",
     alignItems: "center",
-    elevation: 8,
+    elevation: 6,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.28,
+    shadowRadius: 6,
+    zIndex: 30,
   },
   modalOverlay: {
     flex: 1,
