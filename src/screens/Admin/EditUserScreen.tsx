@@ -25,12 +25,17 @@ import {
 import {
   formatConsultationPreferredDay,
   hasConsultationBookingLock,
+  parseConsultationPreferredDay,
+  toConsultationPreferredDayStorage,
 } from "../../utils/consultationScheduling";
+import { ConsultationPreferredDayPicker } from "../../components/Consultation/ConsultationPreferredDayPicker";
+import { useDesktopWeb } from "../../utils/desktopWeb";
 
 export const EditUserScreen: React.FC = ({}: any) => {
   const { navigate, params } = useNavigation() as any;
   const { user } = useAuth();
   const { colors } = useTheme();
+  const desktopWeb = useDesktopWeb();
   const userId = params?.userId as string | undefined;
   const focusConsultation = params?.focusConsultation === true;
 
@@ -49,6 +54,9 @@ export const EditUserScreen: React.FC = ({}: any) => {
   const [coupleMember2Name, setCoupleMember2Name] = useState("");
   const [consultationSchedulingUrl, setConsultationSchedulingUrl] =
     useState("");
+  const [consultationPreferredDay, setConsultationPreferredDay] = useState<
+    number | null
+  >(null);
   const [consultationBookedDay, setConsultationBookedDay] = useState("");
   const [consultationBookedCycleStartedAt, setConsultationBookedCycleStartedAt] =
     useState("");
@@ -105,6 +113,9 @@ export const EditUserScreen: React.FC = ({}: any) => {
         setCoupleMember1Name(u.coupleMember1Name || "");
         setCoupleMember2Name(u.coupleMember2Name || "");
         setConsultationSchedulingUrl(u.consultationSchedulingUrl || "");
+        setConsultationPreferredDay(
+          parseConsultationPreferredDay(u.consultationPreferredDate),
+        );
         setConsultationBookedDay(u.consultationBookedDay || "");
         setConsultationBookedCycleStartedAt(
           u.consultationBookedCycleStartedAt || "",
@@ -147,6 +158,13 @@ export const EditUserScreen: React.FC = ({}: any) => {
           role === "user" || role === "cliente_premium"
             ? consultationSchedulingUrl.trim()
             : null,
+        ...(desktopWeb && (role === "user" || role === "cliente_premium")
+          ? {
+              consultationPreferredDate: toConsultationPreferredDayStorage(
+                consultationPreferredDay,
+              ),
+            }
+          : {}),
         ...coupleFields,
       });
       setFeedback({
@@ -605,11 +623,29 @@ export const EditUserScreen: React.FC = ({}: any) => {
                 <Text style={[styles.label, { color: colors.text }]}>
                   Melhor dia para consultoria
                 </Text>
-                <Text style={[styles.fieldHint, { color: colors.textSecondary }]}>
-                  Calculado automaticamente: último dia do ciclo de Consumo
-                  Moderado menos 7 dias. O cliente vê a data na sidebar e no
-                  agendamento.
-                </Text>
+                {desktopWeb ? (
+                  <>
+                    <Text
+                      style={[styles.fieldHint, { color: colors.textSecondary }]}
+                    >
+                      Defina o dia do mês sugerido ao cliente. A notificação
+                      continua automática: 7 dias antes do fim do ciclo. O
+                      cliente vê esse dia na sidebar e no agendamento.
+                    </Text>
+                    <ConsultationPreferredDayPicker
+                      day={consultationPreferredDay}
+                      onChangeDay={setConsultationPreferredDay}
+                      style={{ marginBottom: 12 }}
+                    />
+                  </>
+                ) : (
+                  <Text
+                    style={[styles.fieldHint, { color: colors.textSecondary }]}
+                  >
+                    No painel web você define o melhor dia. A notificação
+                    continua automática: 7 dias antes do fim do ciclo.
+                  </Text>
+                )}
 
                 {hasBookedConsultation ? (
                   <View

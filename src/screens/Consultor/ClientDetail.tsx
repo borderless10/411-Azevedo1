@@ -45,7 +45,11 @@ import { isCoupleAccount } from "../../utils/coupleAccount";
 import {
   formatConsultationPreferredDay,
   hasConsultationBookingLock,
+  parseConsultationPreferredDay,
+  toConsultationPreferredDayStorage,
 } from "../../utils/consultationScheduling";
+import { ConsultationPreferredDayPicker } from "../../components/Consultation/ConsultationPreferredDayPicker";
+import { useDesktopWeb } from "../../utils/desktopWeb";
 
 export const ClientDetail: React.FC = () => {
   const { params, navigate } = useNavigation() as any;
@@ -70,7 +74,11 @@ export const ClientDetail: React.FC = () => {
   const [sendingMessage, setSendingMessage] = useState(false);
   const [consultationSchedulingUrl, setConsultationSchedulingUrl] =
     useState("");
+  const [consultationPreferredDay, setConsultationPreferredDay] = useState<
+    number | null
+  >(null);
   const [savingConsultationUrl, setSavingConsultationUrl] = useState(false);
+  const desktopWeb = useDesktopWeb();
   const [confirmingBookingRelease, setConfirmingBookingRelease] =
     useState(false);
   const [releasingBooking, setReleasingBooking] = useState(false);
@@ -112,21 +120,38 @@ export const ClientDetail: React.FC = () => {
 
   useEffect(() => {
     setConsultationSchedulingUrl(clientDoc?.consultationSchedulingUrl || "");
-  }, [clientDoc?.consultationSchedulingUrl, clientDoc?.id]);
+    setConsultationPreferredDay(
+      parseConsultationPreferredDay(clientDoc?.consultationPreferredDate),
+    );
+  }, [
+    clientDoc?.consultationSchedulingUrl,
+    clientDoc?.consultationPreferredDate,
+    clientDoc?.id,
+  ]);
 
   const handleSaveConsultationUrl = async () => {
     if (!clientId) return;
 
     try {
       setSavingConsultationUrl(true);
-      await userService.updateUser(clientId, {
+      const payload: {
+        consultationSchedulingUrl: string;
+        consultationPreferredDate?: string;
+      } = {
         consultationSchedulingUrl: consultationSchedulingUrl.trim(),
-      });
+      };
+      if (desktopWeb) {
+        payload.consultationPreferredDate =
+          toConsultationPreferredDayStorage(consultationPreferredDay);
+      }
+      await userService.updateUser(clientId, payload);
       const refreshed = await userService.getUserById(clientId);
       setClientDoc(refreshed);
       Alert.alert(
         "Link salvo",
-        "O cliente verá o botão Agende sua consultoria na sidebar. O melhor dia sugerido sai automaticamente do ciclo (fim − 7 dias).",
+        desktopWeb
+          ? "O cliente verá o botão Agende sua consultoria e o melhor dia que você definiu. A notificação continua caindo 7 dias antes do fim do ciclo."
+          : "O cliente verá o botão Agende sua consultoria na sidebar. A notificação continua caindo 7 dias antes do fim do ciclo.",
       );
     } catch (error: any) {
       console.error("Erro ao salvar link de consultoria:", error);
@@ -453,15 +478,35 @@ export const ClientDetail: React.FC = () => {
             >
               Melhor dia para consultoria
             </Text>
-            <Text
-              style={[
-                styles.consultationPreview,
-                { color: colors.textSecondary },
-              ]}
-            >
-              O melhor dia sugerido ao cliente é calculado automaticamente:
-              último dia do ciclo de Consumo Moderado menos 7 dias.
-            </Text>
+            {desktopWeb ? (
+              <>
+                <Text
+                  style={[
+                    styles.consultationPreview,
+                    { color: colors.textSecondary },
+                  ]}
+                >
+                  Escolha o dia do mês sugerido ao cliente. A notificação de
+                  agendamento continua caindo automaticamente 7 dias antes do
+                  fim do ciclo de Consumo Moderado.
+                </Text>
+                <ConsultationPreferredDayPicker
+                  day={consultationPreferredDay}
+                  onChangeDay={setConsultationPreferredDay}
+                  style={{ marginBottom: 12 }}
+                />
+              </>
+            ) : (
+              <Text
+                style={[
+                  styles.consultationPreview,
+                  { color: colors.textSecondary },
+                ]}
+              >
+                No painel web você define o melhor dia para o cliente. A
+                notificação continua automática: 7 dias antes do fim do ciclo.
+              </Text>
+            )}
 
             {hasBookedConsultation ? (
               <View

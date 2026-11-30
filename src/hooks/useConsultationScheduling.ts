@@ -26,6 +26,7 @@ import {
   formatConsultationPreferredDay,
   getConsultationSchedulingState,
   isConsultationBookedForCycle,
+  parseConsultationPreferredDay,
 } from "../utils/consultationScheduling";
 
 const mapPlanningSnapshot = (data: any): Planning | null => {
@@ -238,24 +239,28 @@ function useConsultationSchedulingState() {
     schedulingState === "awaitingConfirmation" ||
     schedulingState === "booked";
 
-  // Opção B: dia sugerido = último dia do ciclo − 7 (não usa dia fixo do consultor).
+  // Notificação continua no fim do ciclo − 7 dias; o rótulo "melhor dia"
+  // para o cliente vem do que o consultor salvou (fallback: fim − 7).
   const consultationSuggestedDate = useMemo(
     () => getConsultationSuggestedDate(planning),
     [planning],
   );
 
-  const preferredDayLabel = useMemo(
-    () =>
-      consultationSuggestedDate
-        ? formatDateForDisplay(consultationSuggestedDate)
-        : null,
-    [consultationSuggestedDate],
-  );
+  const preferredDayLabel = useMemo(() => {
+    const fromConsultant = formatConsultationPreferredDay(preferredDate);
+    if (fromConsultant) return fromConsultant;
+    return consultationSuggestedDate
+      ? formatDateForDisplay(consultationSuggestedDate)
+      : null;
+  }, [consultationSuggestedDate, preferredDate]);
 
-  const suggestedDayOfMonth = useMemo(
-    () => (consultationSuggestedDate ? consultationSuggestedDate.getDate() : null),
-    [consultationSuggestedDate],
-  );
+  const suggestedDayOfMonth = useMemo(() => {
+    const fromConsultant = parseConsultationPreferredDay(preferredDate);
+    if (fromConsultant) return fromConsultant;
+    return consultationSuggestedDate
+      ? consultationSuggestedDate.getDate()
+      : null;
+  }, [consultationSuggestedDate, preferredDate]);
 
   const bookedDayLabel = useMemo(
     () => (hasBookedCurrentCycle ? formatConsultationPreferredDay(bookedDay) : null),

@@ -96,7 +96,7 @@ export const ConsultationRequestsBanner: React.FC = () => {
           </Text>
           <Text style={[styles.helpText, { color: colors.textSecondary }]}>
             {isAdmin
-              ? "Abra o cliente → Editar usuário → preencha “Link de agendamento de consultoria” e, se quiser, o melhor dia → Salvar."
+              ? "Abra o cliente no painel web → preencha o link de agendamento e o melhor dia → Salvar."
               : "Abra o cliente → card “Agendamento de consultoria” → cole o link e salve."}
           </Text>
         </View>
